@@ -120,37 +120,59 @@ export default function ChatInterface() {
 
             const decoder = new TextDecoder();
             let accumulatedResponse = '';
+            let buffer = '';
+
+            const processLine = (line: string) => {
+                if (!line.trim()) return;
+                try {
+                    const data = JSON.parse(line);
+
+                    if (data.session_id) {
+                        setSessionId(data.session_id);
+                        localStorage.setItem('chat_session_id', data.session_id);
+                    }
+
+                    if (data.text) {
+                        accumulatedResponse += data.text;
+                        setMessages(prev => prev.map(msg =>
+                            msg.id === botMessageId
+                                ? { ...msg, content: accumulatedResponse }
+                                : msg
+                        ));
+                    }
+
+                    if (data.error) {
+                        const errorText = accumulatedResponse
+                            ? `${accumulatedResponse}\n\n${data.error}`
+                            : data.error;
+                        accumulatedResponse = errorText;
+                        setMessages(prev => prev.map(msg =>
+                            msg.id === botMessageId
+                                ? { ...msg, content: errorText }
+                                : msg
+                        ));
+                    }
+                } catch (e) {
+                    console.error('Error parsing chunk:', e);
+                }
+            };
 
             while (true) {
                 const { done, value } = await reader.read();
                 if (done) break;
 
-                const chunk = decoder.decode(value);
-                const lines = chunk.split('\n');
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n');
+                buffer = lines.pop() || '';
 
                 for (const line of lines) {
-                    if (line.trim()) {
-                        try {
-                            const data = JSON.parse(line);
-
-                            if (data.session_id) {
-                                setSessionId(data.session_id);
-                                localStorage.setItem('chat_session_id', data.session_id);
-                            }
-
-                            if (data.text) {
-                                accumulatedResponse += data.text;
-                                setMessages(prev => prev.map(msg =>
-                                    msg.id === botMessageId
-                                        ? { ...msg, content: accumulatedResponse }
-                                        : msg
-                                ));
-                            }
-                        } catch (e) {
-                            console.error('Error parsing chunk:', e);
-                        }
-                    }
+                    processLine(line);
                 }
+            }
+
+            buffer += decoder.decode();
+            if (buffer.trim()) {
+                processLine(buffer);
             }
 
         } catch (error) {

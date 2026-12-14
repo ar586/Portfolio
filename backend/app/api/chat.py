@@ -65,10 +65,8 @@ async def chat_endpoint(request: ChatRequest):
             session_id = str(uuid.uuid4())
             
         chat_history_str = ""
-        if session_id:
+        if session_id and db is not None:
             history_msgs = await get_chat_history(db, session_id, limit=5)
-            # Format oldest to newest
-            history_msgs.reverse() 
             for msg in history_msgs:
                 role = "User" if msg["role"] == "user" else "Assistant"
                 chat_history_str += f"{role}: {msg['content']}\n"
@@ -113,7 +111,7 @@ Maintain a professional, conversational, and helpful tone.
                     yield json.dumps({"text": chunk}) + "\n"
                 
                 # Save history after streaming is complete
-                if session_id:
+                if session_id and db is not None:
                     try:
                         await save_chat_message(db, session_id, request.message, full_response)
                     except Exception as e:
@@ -133,6 +131,8 @@ async def get_history_endpoint(session_id: str):
     """Retrieve chat history for a given session"""
     try:
         db = get_database()
+        if db is None:
+            return {"history": []}
         history = await get_chat_history(db, session_id, limit=50) # Fetch more for UI
         return {"history": history}
     except Exception as e:
