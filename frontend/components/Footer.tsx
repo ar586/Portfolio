@@ -1,9 +1,11 @@
 'use client';
 
 import { Github, Linkedin, Mail } from 'lucide-react';
+import { SiCodeforces } from 'react-icons/si';
 
 const socialLinks = [
     { name: 'GitHub', icon: Github, url: 'https://github.com/ar586' },
+    { name: 'Codeforces', icon: SiCodeforces, url: 'https://codeforces.com/profile/ar586' },
     { name: 'LinkedIn', icon: Linkedin, url: 'https://www.linkedin.com/in/aryan-anand-4aba06309/' },
     { name: 'Email', icon: Mail, url: 'mailto:aryansingh252006sep@gmail.com' },
 ];

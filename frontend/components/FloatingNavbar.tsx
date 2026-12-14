@@ -11,6 +11,7 @@ const navLinks = [
     { name: 'Arts & Leisure', href: '#hobbies' },
     { name: 'Markets', href: '#github' },
     { name: 'Puzzles', href: '#leetcode' },
+    { name: 'Tournaments', href: '#codeforces' },
 ];
 
 export default function FloatingNavbar() {

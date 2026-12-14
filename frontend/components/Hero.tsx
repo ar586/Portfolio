@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Github, Linkedin, Mail, ArrowRight, Terminal } from 'lucide-react';
+import { SiCodeforces } from 'react-icons/si';
 
 export default function Hero() {
     const [isImageActive, setIsImageActive] = useState(false);
@@ -62,8 +63,11 @@ export default function Hero() {
                             </div>
 
                             <div className="flex justify-center gap-6 pt-2">
-                                <a href="https://github.com/ar586" target="_blank" className="p-2 border border-transparent hover:border-text-main hover:bg-surface transition-all">
+                                <a href="https://github.com/ar586" target="_blank" className="p-2 border border-transparent hover:border-text-main hover:bg-surface transition-all" title="GitHub">
                                     <Github className="w-5 h-5" />
+                                </a>
+                                <a href="https://codeforces.com/profile/ar586" target="_blank" className="p-2 border border-transparent hover:border-text-main hover:bg-surface transition-all flex items-center justify-center" title="Codeforces">
+                                    <SiCodeforces className="w-5 h-5" />
                                 </a>
                                 <a href="https://www.linkedin.com/in/aryan-anand-4aba06309/" target="_blank" className="p-2 border border-transparent hover:border-text-main hover:bg-surface transition-all">
                                     <Linkedin className="w-5 h-5" />

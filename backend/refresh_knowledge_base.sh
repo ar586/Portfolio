@@ -11,7 +11,7 @@ echo "[$(date)] Starting portfolio data sync..."
 source ../venv/bin/activate
 
 # Sync data to MongoDB and generate stats.md
-echo "[$(date)] Syncing GitHub, LeetCode data to MongoDB..."
+echo "[$(date)] Syncing GitHub, LeetCode, Codeforces data to MongoDB..."
 python sync_portfolio_data.py
 
 # Regenerate vector index

@@ -10,6 +10,7 @@ if current_dir not in sys.path:
 
 from app.github.stats_fetcher import GitHubStatsFetcher
 from app.leetcode.graphql_client import LeetCodeClient
+from app.codeforces.api_client import CodeforcesClient
 from app.database import get_database
 
 async def sync_github_data(username: str, db):
@@ -100,6 +101,26 @@ async def sync_leetcode_data(username: str, db):
         )
         print(f"  ✓ Saved LeetCode stats: {total} problems solved (E:{easy}, M:{medium}, H:{hard})")
 
+async def sync_codeforces_data(handle: str, db):
+    """Fetch and save Codeforces data to MongoDB"""
+    print(f"[{datetime.now()}] Syncing Codeforces data for {handle}...")
+
+    client = CodeforcesClient()
+    stats = await client.get_aggregated_stats(handle)
+
+    if stats and "error" not in stats:
+        await db["codeforces_stats"].update_one(
+            {"username": handle},
+            {
+                "$set": {
+                    **stats,
+                    "updated_at": datetime.now()
+                }
+            },
+            upsert=True
+        )
+        print(f"  ✓ Saved Codeforces stats: rating {stats.get('rating')} ({stats.get('rank')}), {stats.get('total_solved')} problems solved")
+
 async def sync_heatmap_data(db):
     """Fetch and save heatmap data to MongoDB"""
     print(f"[{datetime.now()}] Syncing heatmap data...")
@@ -141,6 +162,24 @@ async def sync_heatmap_data(db):
         )
         print(f"  ✓ Saved LeetCode heatmap data")
 
+    # Codeforces heatmap
+    cf_client = CodeforcesClient()
+    cf_heatmap = await cf_client.get_heatmap_data("ar586")
+
+    if cf_heatmap and "error" not in cf_heatmap:
+        await db["codeforces_heatmap"].update_one(
+            {"username": "ar586"},
+            {
+                "$set": {
+                    "username": "ar586",
+                    "data": cf_heatmap,
+                    "updated_at": datetime.now()
+                }
+            },
+            upsert=True
+        )
+        print(f"  ✓ Saved Codeforces heatmap data")
+
 async def generate_stats_markdown(db):
     """Generate stats.md for vector store from MongoDB data"""
     print(f"[{datetime.now()}] Generating stats.md for vector store...")
@@ -152,6 +191,7 @@ async def generate_stats_markdown(db):
     # Fetch from MongoDB
     gh_stats = await db["github_stats"].find_one({"username": "ar586"})
     lc_stats = await db["leetcode_stats"].find_one({"username": "aryan_anand2006"})
+    cf_stats = await db["codeforces_stats"].find_one({"username": "ar586"})
     
     # Generate markdown
     content = f"# Live Development Statistics\n"
@@ -171,7 +211,15 @@ async def generate_stats_markdown(db):
         content += f"- **Easy Solved**: {lc_stats.get('easy_solved')}\n"
         content += f"- **Medium Solved**: {lc_stats.get('medium_solved')}\n"
         content += f"- **Hard Solved**: {lc_stats.get('hard_solved')}\n"
-        content += f"- **Total Problems Solved**: {lc_stats.get('total_solved')}\n"
+        content += f"- **Total Problems Solved**: {lc_stats.get('total_solved')}\n\n"
+
+    if cf_stats:
+        content += "## Codeforces Competitive Programming\n"
+        content += f"- **Handle**: {cf_stats.get('handle')}\n"
+        content += f"- **Current Rating**: {cf_stats.get('rating')} ({cf_stats.get('rank')})\n"
+        content += f"- **Max Rating**: {cf_stats.get('max_rating')} ({cf_stats.get('max_rank')})\n"
+        content += f"- **Contests Competed**: {cf_stats.get('contests_count')}\n"
+        content += f"- **Total Problems Solved**: {cf_stats.get('total_solved')}\n"
     
     with open(output_file, "w", encoding="utf-8") as f:
         f.write(content)
@@ -189,6 +237,7 @@ async def main():
     # Sync all data
     await sync_github_data("ar586", db)
     await sync_leetcode_data("aryan_anand2006", db)
+    await sync_codeforces_data("ar586", db)
     # TODO: Implement heatmap sync later
     await sync_heatmap_data(db)
     await generate_stats_markdown(db)

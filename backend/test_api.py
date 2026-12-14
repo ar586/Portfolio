@@ -45,8 +45,10 @@ def main():
         ("Profile Retrieval", "/api/v1/profile"),
         ("GitHub Stats", "/api/v1/github/stats/ar586"),
         ("LeetCode Stats", "/api/v1/leetcode/stats/aryan_anand2006"),
+        ("Codeforces Stats", "/api/v1/codeforces/stats/ar586"),
         ("Cached GitHub Stats", "/api/v1/cached/github/stats/ar586"),
         ("Cached LeetCode Stats", "/api/v1/cached/leetcode/stats/aryan_anand2006"),
+        ("Cached Codeforces Stats", "/api/v1/cached/codeforces/stats/ar586"),
     ]
     
     all_passed = True
